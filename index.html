@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Розклад уроків</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 16px; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; }
+    .tab { border: 0; border-radius: 10px; padding: 8px 12px; background: var(--card); color: var(--text); font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--accent); color: #082f49; }
+    .lesson { display: flex; justify-content: space-between; gap: 12px; background: var(--card); padding: 12px 14px; border-radius: 12px; margin-bottom: 8px; }
+    .time { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <h1>Розклад уроків</h1>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+
+  <script>
+    const schedule = {
+      1: [
+        { time: "08:20–09:00", name: "Англійська мова" },
+        { time: "09:20–10:00", name: "Українська мова" },
+        { time: "10:20–11:00", name: "Математика" },
+        { time: "11:20–12:00", name: "ЯДС" },
+        { time: "12:20–13:00", name: "Фізкультура" }
+      ],
+      2: [
+        { time: "08:20–09:00", name: "Англійська мова" },
+        { time: "09:20–10:00", name: "Українська мова" },
+        { time: "10:20–11:00", name: "Математика" },
+        { time: "11:20–12:00", name: "Малювання" },
+        { time: "12:20–13:00", name: "ЯДС" }
+      ],
+      3: [
+        { time: "08:20–09:00", name: "Музика" },
+        { time: "09:20–10:00", name: "Читання" },
+        { time: "10:20–11:00", name: "Інформатика" },
+        { time: "11:20–12:00", name: "Українська мова" },
+        { time: "12:20–13:00", name: "Фізкультура" }
+      ],
+      4: [
+        { time: "08:20–09:00", name: "Англійська мова" },
+        { time: "09:20–10:00", name: "Українська мова" },
+        { time: "10:20–11:00", name: "Математика" },
+        { time: "11:20–12:00", name: "Читання" },
+        { time: "12:20–13:00", name: "Фізкультура" }
+      ],
+      5: [
+        { time: "08:20–09:00", name: "Читання" },
+        { time: "09:20–10:00", name: "Математика" },
+        { time: "10:20–11:00", name: "ЯДС" },
+        { time: "11:20–12:00", name: "Дизайн" }
+      ]
+    };
+    const names = { 1: "Пн", 2: "Вт", 3: "Ср", 4: "Чт", 5: "Пт" };
+    const today = new Date().getDay();
+    let active = schedule[today] ? today : 1;
+
+    const tabsEl = document.getElementById("tabs");
+    const listEl = document.getElementById("list");
+
+    function render() {
+      tabsEl.innerHTML = "";
+      Object.keys(names).forEach((d) => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (Number(d) === active ? " active" : "");
+        btn.textContent = names[d] + (Number(d) === today ? " •" : "");
+        btn.onclick = () => { active = Number(d); render(); };
+        tabsEl.appendChild(btn);
+      });
+      listEl.innerHTML = (schedule[active] || [])
+        .map((l) => `<div class="lesson"><div>${l.name}</div><div class="time">${l.time}</div></div>`)
+        .join("") || "<p>Вихідний або уроків немає.</p>";
+    }
+    render();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
